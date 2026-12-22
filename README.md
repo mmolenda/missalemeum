@@ -49,7 +49,7 @@ pip install -e "./backend[dev]"
 
 | Environment variable | Description |
 |-----------------------|-------------|
-| `MISSAL_NO_CACHE` | When set to `True`, disables in-memory `lru_cache` for `missalemeum.controller.get_calendar` and `missalemeum.controller.get_day`. |
+| `MISSAL_NO_CACHE` | Any nonempty value disables the annual LRU in `api.controller.get_calendar`. Days are looked up directly in their calendar. |
 | `API_URL` | Backend API base URL used by the application. |
 | `NEXT_PUBLIC_API_URL` | Public-facing API URL exposed to the frontend build. |
 | `NEXT_PUBLIC_BUILD_VERSION` | Build or commit identifier embedded in the application (used for version reporting). |
