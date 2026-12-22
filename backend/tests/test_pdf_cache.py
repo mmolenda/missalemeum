@@ -1,28 +1,23 @@
 from __future__ import annotations
 
-import importlib
 from pathlib import Path
 
+from pdf import common
 
-def _reload_pdf_common(monkeypatch, cache_dir: Path | None):
+
+def _build_cache(monkeypatch, cache_dir: Path | None):
     if cache_dir is None:
         monkeypatch.delenv("PDF_CACHE_DIR", raising=False)
     else:
         monkeypatch.setenv("PDF_CACHE_DIR", str(cache_dir))
 
-    import pdf.common as common
-
-    existing_cache = getattr(common, "cache", None)
-    if hasattr(existing_cache, "close"):
-        existing_cache.close()
-
-    return importlib.reload(common)
+    return common._build_cache()
 
 
 def test_pdf_cache_disabled_without_cache_dir(monkeypatch):
-    common = _reload_pdf_common(monkeypatch, None)
+    cache = _build_cache(monkeypatch, None)
 
-    assert isinstance(common.cache, common.NoCache)
+    assert isinstance(cache, common.NoCache)
 
 
 def test_pdf_cache_disabled_for_group_writable_dir(monkeypatch, tmp_path):
@@ -30,9 +25,9 @@ def test_pdf_cache_disabled_for_group_writable_dir(monkeypatch, tmp_path):
     cache_dir.mkdir(mode=0o777)
     cache_dir.chmod(0o777)
 
-    common = _reload_pdf_common(monkeypatch, cache_dir)
+    cache = _build_cache(monkeypatch, cache_dir)
 
-    assert isinstance(common.cache, common.NoCache)
+    assert isinstance(cache, common.NoCache)
 
 
 def test_pdf_cache_enabled_for_owner_only_dir(monkeypatch, tmp_path):
@@ -40,11 +35,11 @@ def test_pdf_cache_enabled_for_owner_only_dir(monkeypatch, tmp_path):
     cache_dir.mkdir(mode=0o700)
     cache_dir.chmod(0o700)
 
-    common = _reload_pdf_common(monkeypatch, cache_dir)
+    cache = _build_cache(monkeypatch, cache_dir)
 
     try:
-        assert not isinstance(common.cache, common.NoCache)
-        common.cache.set("smoke", "ok", expire=None)
-        assert common.cache.get("smoke") == "ok"
+        assert not isinstance(cache, common.NoCache)
+        cache.set("smoke", "ok", expire=None)
+        assert cache.get("smoke") == "ok"
     finally:
-        common.cache.close()
+        cache.close()
