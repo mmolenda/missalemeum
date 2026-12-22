@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import json
+from functools import partial
 from typing import Any, Callable
 
+from anyio import CapacityLimiter, to_thread
 from fastapi import Request
 from fastapi.routing import APIRoute
 from fastapi.responses import Response
@@ -13,6 +15,10 @@ from starlette.responses import Response as StarletteResponse
 from .dependencies import get_pdf_options
 from .options import DEFAULT_VARIANT_CHOICE, PDF_FORMAT, PDF_STATE_KEY, PdfOptions
 from .render import RenderedContent, generate_pdf
+
+# Each Gunicorn worker has its own limiter. Keep ordinary API requests
+# independent of the queue for memory-intensive WeasyPrint renders.
+_pdf_limiter = CapacityLimiter(1)
 
 
 class PDFAwareRoute(APIRoute):
@@ -37,7 +43,8 @@ class PDFAwareRoute(APIRoute):
             variant_key = options.variant.value if options.variant is not None else None
             format_hint = options.format_hint.value if options.format_hint is not None else PDF_FORMAT
 
-            rendered_content: RenderedContent = generate_pdf(
+            render = partial(
+                generate_pdf,
                 payload=payload,
                 variant=variant_key or DEFAULT_VARIANT_CHOICE.value,
                 format_hint=format_hint,
@@ -46,6 +53,7 @@ class PDFAwareRoute(APIRoute):
                 index=options.index,
                 custom_label=options.custom_label,
             )
+            rendered_content: RenderedContent = await to_thread.run_sync(render, limiter=_pdf_limiter)
             headers = {
                 "Content-Disposition": f"attachment; filename=\"{rendered_content.filename}\"",
             }
