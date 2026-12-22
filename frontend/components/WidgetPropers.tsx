@@ -2,7 +2,7 @@
 
 import React from "react";
 import {Box, Button, IconButton, Typography} from "@mui/material";
-import moment from "moment";
+import {calendarWindow, supportedDate, shiftDay} from "@/components/calendarWindow";
 import {appbarDarkGrey, yellowish} from "@/components/designTokens";
 import Logo from "./Logo";
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -23,16 +23,20 @@ export default function WidgetPropers({lang, id, contents, version}: {
 }) {
   const searchParams = useSearchParams()
   const themeUrlParam = searchParams.get("theme") ? `?theme=${searchParams.get("theme")}` : ""
-  const date = moment(id)
+  const bounds = calendarWindow()
+  const isDay = supportedDate(id, bounds)
+  const previous = isDay && id > bounds.first ? shiftDay(id, -1) : null
+  const next = isDay && id < bounds.last ? shiftDay(id, 1) : null
+  const widgetUrl = (day: string) => `/${lang}/widgets/propers/${day}${themeUrlParam}`
 
   return (
     <><ContainerMedium sx={{mt: "0.5rem", textAlign: "right"}}>
-      <IconButton component={Link} aria-label="back" size="small"
-                  href={`/${lang}/widgets/propers/${date.subtract(1, 'days').format('YYYY-MM-DD')}${themeUrlParam}`}><ArrowBackIcon/></IconButton>&nbsp;
+      {previous && <IconButton component={Link} aria-label="back" size="small"
+                               href={widgetUrl(previous)}><ArrowBackIcon/></IconButton>}
       <Button component={Link} aria-label="today" size="small" variant="outlined"
-              href={`/${lang}/widgets/propers/${moment().format('YYYY-MM-DD')}${themeUrlParam}`}>{TODAY[lang as Locale]}</Button>&nbsp;
-      <IconButton component={Link} aria-label="forward" size="small"
-                  href={`/${lang}/widgets/propers/${date.add(2, 'days').format('YYYY-MM-DD')}${themeUrlParam}`}><ArrowForwardIcon/></IconButton>
+              href={widgetUrl(bounds.today)}>{TODAY[lang as Locale]}</Button>
+      {next && <IconButton component={Link} aria-label="forward" size="small"
+                           href={widgetUrl(next)}><ArrowForwardIcon/></IconButton>}
     </ContainerMedium>
       <BilingualContent
         lang={lang}

@@ -54,6 +54,7 @@ import {AdapterMoment} from "@mui/x-date-pickers/AdapterMoment";
 import "moment/locale/pl";
 import {useRouter} from "next/navigation";
 import {ListItemType} from "@/components/types";
+import {calendarWindow, supportedDate} from "@/components/calendarWindow";
 import {callApi} from "@/components/utils";
 import {useMeasuredHeight} from "@/components/useMeasuredHeight";
 import { PdfDownloadMenu } from "@/components/pdfDownload";
@@ -79,17 +80,19 @@ const buildItemsMap = (list: ListItemType[]): Record<string, ListItemType> =>
 
 export default function ListProper({
   lang,
-  year,
+  anchorDate,
   items,
   basePath,
 }: {
   lang: string;
-  year: number;
+  anchorDate: string;
   items: ListItemType[];
   basePath?: string;
 }) {
   const resolvedBasePath = basePath ?? `/${lang}/calendar`;
-  const todayFmt = moment().format(DATE_FORMAT);
+  const year = Number(anchorDate.slice(0, 4));
+  const bounds = calendarWindow();
+  const todayFmt = bounds.today;
   const calendarTooltipLabel = CALENDAR_BUTTON_TOOLTIP[lang as Locale];
   const todayTooltipLabel = TODAY_BUTTON_TOOLTIP[lang as Locale];
 
@@ -224,7 +227,7 @@ export default function ListProper({
 
   const fetchYear = useCallback(
     async (targetYear: number) => {
-      if (fetchingYearsRef.current.has(targetYear)) {
+      if (!supportedDate(`${targetYear}-01-01`) || fetchingYearsRef.current.has(targetYear)) {
         return;
       }
       fetchingYearsRef.current.add(targetYear);
@@ -339,6 +342,7 @@ export default function ListProper({
           direction === "forward"
             ? referenceMoment.clone().add(1, "day")
             : referenceMoment.clone().subtract(1, "day");
+        if (!supportedDate(targetMoment.format(DATE_FORMAT))) return;
         await ensureDateAvailable(targetMoment);
         const extended = extendVisible(direction);
         if (!extended) {
@@ -464,10 +468,10 @@ export default function ListProper({
 
   useEffect(() => {
     const hashValue = window.location.hash.substring(1);
-    setSelectedItem(hashValue || todayFmt);
+    setSelectedItem(supportedDate(hashValue) ? hashValue : anchorDate);
     shouldScrollToSelectedRef.current = true;
     setHasMounted(true);
-  }, [todayFmt]);
+  }, [anchorDate]);
 
   // Keep the same row at the same screen position when earlier dates are inserted.
   // Measuring the row (rather than scrollHeight) also handles month labels and wrapping.
@@ -528,6 +532,7 @@ export default function ListProper({
 
   const handleSearchSelection = useCallback(
     async (item: ListItemType) => {
+      if (!supportedDate(item.id)) return;
       const targetMoment = moment(item.id, DATE_FORMAT);
       await ensureDateAvailable(targetMoment);
       ensureItemVisible(item.id);
@@ -596,7 +601,7 @@ export default function ListProper({
   }, [ensureCurrentYearLoaded]);
 
   const handleDateChange = useCallback((newValue: Moment | null) => {
-    if (newValue) {
+    if (newValue && supportedDate(newValue.format(DATE_FORMAT))) {
       setIsDatePickerOpen(false);
       router.push(`${resolvedBasePath}/${newValue.format(DATE_FORMAT)}`);
     }
@@ -734,6 +739,8 @@ export default function ListProper({
           localeText={MUI_DATEPICKER_LOCALE_TEXT[lang as Locale]}
         >
           <MobileDatePicker
+            minDate={moment(bounds.first, DATE_FORMAT)}
+            maxDate={moment(bounds.last, DATE_FORMAT)}
             value={moment(selectedItem || todayFmt, DATE_FORMAT)}
             open={isDatePickerOpen}
             onOpen={handleDatePickerOpen}

@@ -53,6 +53,12 @@ jobs:
     - name: Install dependencies
       working-directory: frontend
       run: npm ci
+    - name: Run frontend unit tests
+      working-directory: frontend
+      run: npm test
     - name: Run frontend build
       working-directory: frontend
       run: npm run build
+    - name: Test production SSR against a local API stub
+      working-directory: frontend
+      run: npm run test:ssr

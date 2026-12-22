@@ -1,11 +1,10 @@
 import React from "react";
-import moment from "moment/moment";
+import { supportedDate } from "@/components/calendarWindow";
 import { notFound } from "next/navigation";
 import BilingualContent from "@/components/BilingualContent";
 import { callApi, generateLocalisedMetadata } from "@/components/utils";
 import {
   CALENDAR_PAGE_DESCRIPTION,
-  CALENDAR_PAGE_TITLE,
   Locale,
   RANK_NAMES,
   VESTMENTS_BLACK,
@@ -57,6 +56,7 @@ const toLocale = (value: string): Locale => (value === "pl" ? "pl" : "en");
 const formatHumanDate = (isoDate: string, lang: Locale) => {
   const date = new Date(`${isoDate}T00:00:00Z`);
   return new Intl.DateTimeFormat(lang === "pl" ? "pl-PL" : "en-US", {
+    timeZone: "UTC",
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -125,44 +125,23 @@ export async function generateMetadata({
   const { locale, id } = await params;
   const lang = toLocale(locale);
 
-  if (id && /^\d{4}-\d{2}-\d{2}$/.test(id) && moment(id).isValid()) {
-    try {
-      const response = await callApi(locale, "proper", id);
-      if (response.ok) {
-        const contents: Content[] = await response.json();
-        if (contents.length > 0) {
-          return generateLocalisedMetadata(locale, buildDayMetadata(contents[0].info, id, lang));
-        }
+  if (!supportedDate(id)) notFound();
+  try {
+    const response = await callApi(locale, "proper", id);
+    if (response.ok) {
+      const contents: Content[] = await response.json();
+      if (contents.length > 0) {
+        return generateLocalisedMetadata(locale, buildDayMetadata(contents[0].info, id, lang));
       }
-    } catch {
-      // Ignore metadata fetch errors and fall back to generic metadata.
     }
-
-    return generateLocalisedMetadata(locale, {
-      titleFragment: `${id} - ${DAY_COPY[lang].titleSuffix(formatHumanDate(id, lang))}`,
-      description: CALENDAR_PAGE_DESCRIPTION[lang],
-      pathSuffix: `/calendar/${id}`,
-    });
-  }
-
-  if (id && /^\d{4}$/.test(id)) {
-    const titleFragment = `${id} - ${CALENDAR_PAGE_TITLE[lang]}`;
-    const description =
-      lang === "pl"
-        ? `${CALENDAR_PAGE_DESCRIPTION[lang]} Pełny kalendarz tradycyjny na ${id} r.`
-        : `${CALENDAR_PAGE_DESCRIPTION[lang]} Explore the complete traditional calendar for ${id}.`;
-
-    return generateLocalisedMetadata(locale, {
-      titleFragment,
-      description,
-      pathSuffix: `/calendar/${id}`,
-    });
+  } catch {
+    // Ignore metadata fetch errors and fall back to generic metadata.
   }
 
   return generateLocalisedMetadata(locale, {
-    titleFragment: CALENDAR_PAGE_TITLE[lang],
+    titleFragment: `${id} - ${DAY_COPY[lang].titleSuffix(formatHumanDate(id, lang))}`,
     description: CALENDAR_PAGE_DESCRIPTION[lang],
-    pathSuffix: "/calendar",
+    pathSuffix: `/calendar/${id}`,
   });
 }
 
@@ -172,8 +151,7 @@ export default async function Page({
   params: Promise<{ locale: string; id: string }>;
 }) {
   const { id, locale } = await params;
-  const parsedDate = moment(id);
-  if (!parsedDate.isValid()) {
+  if (!supportedDate(id)) {
     notFound();
   }
   const response = await callApi(locale, "proper", id);
