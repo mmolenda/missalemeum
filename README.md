@@ -103,7 +103,7 @@ pip install -e "./backend[dev]"
 | `MISSAL_NO_CACHE` | Any nonempty value disables the annual LRU in `api.controller.get_calendar`. Days are looked up directly in their calendar. |
 | `API_URL` | Backend API base URL used by the application. |
 | `NEXT_PUBLIC_API_URL` | Public-facing API URL exposed to the frontend build. |
-| `NEXT_PUBLIC_BUILD_VERSION` | Build or commit identifier embedded in the application (used for version reporting). |
+| `NEXT_PUBLIC_BUILD_VERSION` | Build or commit identifier embedded in the application (used for version reporting and the server fetch cache key). |
 | `PDF_CACHE_DIR` | Filesystem path where rendered PDFs are cached. If unset, PDF caching is disabled. |
 | `PDF_CACHE_SIZE_BYTES` | Maximum total size of the on-disk PDF cache (default: **1 GiB**). Old entries are evicted automatically when the limit is reached. |
 
