@@ -31,11 +31,11 @@ export default function WidgetPropers({lang, id, contents, version}: {
 
   return (
     <><ContainerMedium sx={{mt: "0.5rem", textAlign: "right"}}>
-      {previous && <IconButton component={Link} aria-label="back" size="small"
+      {previous && <IconButton component={Link} aria-label="back" size="small" prefetch={false}
                                href={widgetUrl(previous)}><ArrowBackIcon/></IconButton>}
-      <Button component={Link} aria-label="today" size="small" variant="outlined"
+      <Button component={Link} aria-label="today" size="small" variant="outlined" prefetch={false}
               href={widgetUrl(bounds.today)}>{TODAY[lang as Locale]}</Button>
-      {next && <IconButton component={Link} aria-label="forward" size="small"
+      {next && <IconButton component={Link} aria-label="forward" size="small" prefetch={false}
                            href={widgetUrl(next)}><ArrowForwardIcon/></IconButton>}
     </ContainerMedium>
       <BilingualContent

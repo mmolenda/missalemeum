@@ -800,6 +800,7 @@ export default function ListProper({
                 className="list-link calendar-day-link"
                 selected={indexItem.id === selectedItem}
                 component={Link}
+                prefetch={false}
                 href={`${resolvedBasePath}/${indexItem.id}`}
                 aria-current={isToday ? "date" : undefined}
                 style={{"--day-color": `var(--vestment-${indexItem.colors[0]})`} as React.CSSProperties}
