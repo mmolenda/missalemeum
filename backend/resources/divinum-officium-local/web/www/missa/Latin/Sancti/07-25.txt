@@ -14,7 +14,7 @@
 @Sancti/07-25:Graduale
 
 [Evangelium]
-@Sancti/05-06
+@Sancti/07-25
 
 [Offertorium]
 @Sancti/07-04oct

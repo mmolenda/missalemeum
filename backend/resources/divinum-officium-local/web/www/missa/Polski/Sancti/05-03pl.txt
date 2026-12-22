@@ -4,9 +4,6 @@
 [Lectio]
 @Sancti/09-15:Lectio
 
-[Evangelium]
-@Commune/C10Pasc
-
 [Offertorium]
 @Sancti/09-15
 

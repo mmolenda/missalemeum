@@ -14,7 +14,7 @@
 @Sancti/07-02:Graduale
 
 [Evangelium]
-@Sancti/03-24:Evangelium
+@Tempora/Adv3-3:Evangelium
 
 [Offertorium]
 @Commune/C11

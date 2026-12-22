@@ -14,7 +14,7 @@
 @Sancti/07-02
 
 [Evangelium]
-@Sancti/08-16
+@Sancti/09-08
 
 [Offertorium]
 @Commune/C10Pasc

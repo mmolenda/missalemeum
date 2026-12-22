@@ -1,0 +1,2 @@
+[Rule]
+@Sancti/03-25:Rule:s/Annuntiation/Annunciation/

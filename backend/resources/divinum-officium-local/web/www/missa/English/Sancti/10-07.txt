@@ -1,2 +1,2 @@
-[Evangelium]
-@Sancti/10-07:Evangelium
+[Rule]
+@Sancti/10-07:Rule:s/Festivitate/Feast/

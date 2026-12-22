@@ -4,8 +4,5 @@
 [Introitus]
 @Commune/C5:Introitus
 
-[Evangelium]
-@Sancti/01-31
-
 [Communio]
 @Commune/C4-1

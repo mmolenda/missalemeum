@@ -1,2 +1,5 @@
+[Rule]
+@Sancti/08-15t:Rule
+
 [Comment]
 @Sancti/08-15

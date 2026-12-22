@@ -14,7 +14,7 @@
 @Sancti/05-03pl:Graduale
 
 [Evangelium]
-@Sancti/08-22
+@Commune/C10Pasc
 
 [Offertorium]
 @Sancti/07-16

@@ -14,7 +14,7 @@
 @Tempora/Pent01-0r:Graduale
 
 [Evangelium]
-@Tempora/Pent01-0r:Evangelium
+@Tempora/Pent01-0:Evangelium
 
 [Offertorium]
 @Tempora/Pent01-0r:Offertorium

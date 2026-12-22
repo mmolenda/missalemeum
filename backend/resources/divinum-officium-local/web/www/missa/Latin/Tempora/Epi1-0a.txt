@@ -14,7 +14,7 @@
 @Tempora/Epi1-0a
 
 [Evangelium]
-@Tempora/Epi1-0a
+@Tempora/Epi1-0
 
 [Offertorium]
 @Tempora/Epi1-0a

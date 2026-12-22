@@ -13,9 +13,6 @@
 [Graduale]
 @Sancti/07-03r
 
-[Evangelium]
-@Sancti/07-03r
-
 [Offertorium]
 @Sancti/07-03r
 

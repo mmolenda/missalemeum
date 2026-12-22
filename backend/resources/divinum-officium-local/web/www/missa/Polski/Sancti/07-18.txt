@@ -7,4 +7,4 @@ Czytanie z Listu świętego Jana Apostoła.
 Najmilsi: Nie dziwcie się, jeśli świat was nienawidzi. My wiemy, żeśmy przeszli ze śmierci do życia, bo miłujemy braci. Kto nie miłuje, trwa w śmierci. Każdy, kto nie miłuje brata swego, mordercą jest. A wiecie, że żaden morderca nie ma w sobie życia wiecznego. Przez to poznaliśmy miłość Boga, że oddał za nas życie swoje; i my winniśmy oddać życie za braci. Kto by miał majętność tego świata, a widziałby brata swego w potrzebie i zamknął przed nim serce swoje ― jakże może w nim przebywać miłość Boża? Synaczkowie moi! Nie miłujmy słowem ani językiem, ale czynem i prawdą.
 
 [Evangelium]
-@Sancti/07-18:Evangelium
+@Commune/C1v:Evangelium:s/owoc wasz trwał»/owoc wasz trwał; aby Ojciec dał wam, o cokolwiek prosić Go będziecie w imię moje»/

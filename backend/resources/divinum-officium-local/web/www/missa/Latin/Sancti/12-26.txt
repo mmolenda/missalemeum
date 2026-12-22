@@ -14,7 +14,7 @@
 @Sancti/12-26:Graduale
 
 [Evangelium]
-@Sancti/08-03
+@Sancti/12-26
 
 [Offertorium]
 @Sancti/08-03

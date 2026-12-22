@@ -1,5 +1,2 @@
 [Comment]
 @Sancti/11-01
-
-[Evangelium]
-@Sancti/11-01
