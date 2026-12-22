@@ -1,6 +1,6 @@
 import React from "react";
 import ListProper from "@/components/ListProper";
-import moment from "moment";
+import { calendarWindow, initialRange } from "@/components/calendarWindow";
 import { notFound } from "next/navigation";
 import { callApi, generateLocalisedMetadata } from "@/components/utils";
 import { CALENDAR_PAGE_DESCRIPTION, CALENDAR_PAGE_TITLE, Locale } from "@/components/intl";
@@ -23,16 +23,13 @@ export default async function Page({
   params: Promise<{ locale: string }>;
   searchParams?: Promise<{ fromDate?: string }>;
 }) {
-  const RANGE_RADIUS_DAYS = 10;
   const { locale } = await params;
   const { fromDate } = (await searchParams) ?? {};
-  const anchorDate = moment(fromDate, "YYYY-MM-DD", true).isValid()
-    ? fromDate!
-    : moment().format("YYYY-MM-DD");
-  const anchorMoment = moment(anchorDate, "YYYY-MM-DD");
-  const rangeStart = anchorMoment.clone().subtract(RANGE_RADIUS_DAYS, "days").format("YYYY-MM-DD");
-  const rangeEnd = anchorMoment.clone().add(RANGE_RADIUS_DAYS, "days").format("YYYY-MM-DD");
-  const query = new URLSearchParams({ from: rangeStart, until: rangeEnd }).toString();
+  const bounds = calendarWindow();
+  const anchorDate = fromDate ?? bounds.today;
+  const range = initialRange(anchorDate, bounds);
+  if (!range) notFound();
+  const query = new URLSearchParams(range).toString();
   const response = await callApi(locale, `calendar/range?${query}`);
   if (response.status !== 200) {
     notFound();
@@ -41,7 +38,7 @@ export default async function Page({
   return (
     <ListProper
       lang={locale}
-      year={parseInt(anchorDate.slice(0, 4))}
+      anchorDate={anchorDate}
       items={items}
     />
   );

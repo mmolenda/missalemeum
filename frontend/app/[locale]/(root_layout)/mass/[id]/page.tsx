@@ -1,3 +1,4 @@
+import { supportedProper } from "@/components/calendarWindow";
 import React from "react";
 import { notFound } from "next/navigation";
 import BilingualContent from "@/components/BilingualContent";
@@ -10,6 +11,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string; id?: string }>;
 }) {
   const { locale, id } = await params;
+  if (!id || !supportedProper(id)) notFound();
   const response = await callApi(locale, "proper", id);
   if (response.status === 200) {
     const contents: Content[] = await response.json();
@@ -31,6 +33,7 @@ export default async function Page({
   const { id, locale } = await params;
   const { ref } = await searchParams;
   const backButtonRef = ref ? `/${locale}/${ref}` : undefined;
+  if (!id || !supportedProper(id)) notFound();
   const response = await callApi(locale, "proper", id);
   if (response.status !== 200) {
     notFound();

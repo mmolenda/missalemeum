@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import sys
 from enum import Enum
 from typing import Any
@@ -12,6 +13,7 @@ import yaml
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, status
 from fastapi.responses import PlainTextResponse, Response
 
+from api.public_dates import DATE_ERRORS, WINDOW_DESCRIPTION, current_window
 from api.version import __version__
 from api import controller
 from api.exceptions import InvalidInput, ProperNotFound, SectionNotFound, SupplementNotFound
@@ -75,18 +77,21 @@ def _parse_propers(payload: list[dict[str, Any]]) -> list[Proper]:
 @router.get(
     '/{lang}/api/v5/proper/{date_or_id}',
     response_model=list[Proper],
-    summary="Get Proper by ID",
+    summary="Get Proper by date or observance ID",
     description=(
         "Get the Proper for an observance by ID or date. The ID can be a date in "
         "`YYYY-MM-DD` format (e.g., `2025-11-11`) or a votive ID from the `/votive` "
-        "endpoint (e.g., `cordis-mariae`)."
+        "endpoint (e.g., `cordis-mariae`). IDs are unrestricted. " + WINDOW_DESCRIPTION
     ),
-    responses=get_json_response(PROPER_EXAMPLE)
+    responses={
+        **get_json_response(PROPER_EXAMPLE), **DATE_ERRORS,
+        404: {"description": "Unknown proper ID or invalid calendar date. JSON object with a string detail."},
+    }
 )
 def v5_proper(
     date_or_id: str = Path(
         ...,
-        description="ID of the proper.",
+        description="Observance ID, votive slug or YYYY-MM-DD. " + WINDOW_DESCRIPTION,
         json_schema_extra={
             "example": "2025-11-11"
         },
@@ -94,10 +99,7 @@ def v5_proper(
     lang: str = Depends(validate_locale),
     _pdf_options: PdfOptions = Depends(get_pdf_options),
 ) -> list[Proper]:
-    try:
-        date_object = datetime.datetime.strptime(date_or_id, "%Y-%m-%d").date()
-    except ValueError:
-        # Not a valid date, getting by ID
+    if not re.match(r"\d{4}(?:-|$)", date_or_id):
         proper_id = {i['ref']: i['id'] for i in TRANSLATION[lang].VOTIVE_MASSES}.get(date_or_id, date_or_id)
         try:
             pregenerated_proper = get_pregenerated_proper(lang, proper_id)
@@ -115,7 +117,7 @@ def v5_proper(
         except SectionNotFound as e:
             raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)) from e
     else:
-        # Valid date, getting day's proper
+        date_object = current_window().parse(date_or_id, "proper", invalid_status=404)
         day: Day = controller.get_day(date_object, lang)
         pregenerated_proper = get_pregenerated_proper(lang, day.get_celebration_id(), day.get_tempora_id())
         if pregenerated_proper:
@@ -202,26 +204,18 @@ def _calendar_item_from_day(date_: datetime.date, day: Day) -> CalendarItem:
     return CalendarItem.model_validate(payload)
 
 
-def _parse_query_date(value: str, field_name: str) -> datetime.date:
-    try:
-        return datetime.datetime.strptime(value, "%Y-%m-%d").date()
-    except ValueError as exc:
-        message = f"Invalid {field_name} date format. Use YYYY-MM-DD."
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=message) from exc
-
-
 @router.get(
     '/{lang}/api/v5/calendar',
     response_model=list[CalendarItem],
     summary="Get Calendar (current)",
-    description="Get the liturgical calendar for the current year.",
+    description="Get the liturgical calendar for the current UTC year.",
     responses=get_json_response(CALENDAR_ITEMS_EXAMPLE),
 )
 def v5_calendar_current(
     lang: str = Depends(validate_locale),
     _pdf_options: PdfOptions = Depends(get_pdf_options),
 ) -> list[CalendarItem]:
-    target_year = datetime.datetime.now().date().year
+    target_year = current_window().year
     return _build_calendar_response(lang, target_year)
 
 
@@ -229,25 +223,29 @@ def v5_calendar_current(
     '/{lang}/api/v5/calendar/range',
     response_model=list[CalendarItem],
     summary="Get Calendar (range)",
-    description="Get the liturgical calendar between two dates (inclusive).",
-    responses=get_json_response(CALENDAR_ITEMS_EXAMPLE),
+    description=(
+        "Get the liturgical calendar between two dates (inclusive). "
+        "Require `from < until`, at most 120 days apart. " + WINDOW_DESCRIPTION
+    ),
+    responses={**get_json_response(CALENDAR_ITEMS_EXAMPLE), **DATE_ERRORS},
 )
 def v5_calendar_range(
     from_: str = Query(
         ...,
         alias="from",
-        description="Start date in YYYY-MM-DD format.",
+        description="Start date in YYYY-MM-DD format. " + WINDOW_DESCRIPTION,
         json_schema_extra={"example": "2025-01-01"},
     ),
     until: str = Query(
         ...,
-        description="End date in YYYY-MM-DD format.",
+        description="End date in YYYY-MM-DD format. " + WINDOW_DESCRIPTION,
         json_schema_extra={"example": "2025-03-01"},
     ),
     lang: str = Depends(validate_locale),
 ) -> list[CalendarItem]:
-    start_date = _parse_query_date(from_, "from")
-    end_date = _parse_query_date(until, "until")
+    window = current_window()
+    start_date = window.parse(from_, "from")
+    end_date = window.parse(until, "until")
 
     if start_date >= end_date:
         detail = "`from` must be earlier than `until`."
@@ -278,18 +276,19 @@ def v5_calendar_range(
     '/{lang}/api/v5/calendar/{year}',
     response_model=list[CalendarItem],
     summary="Get Calendar (year)",
-    description="Get the liturgical calendar for a given year.",
-    responses=get_json_response(CALENDAR_ITEMS_EXAMPLE),
+    description="Get the liturgical calendar for a given year. " + WINDOW_DESCRIPTION,
+    responses={**get_json_response(CALENDAR_ITEMS_EXAMPLE), **DATE_ERRORS},
 )
 def v5_calendar_year(
     year: int = Path(
         ...,
-        description="Year of the calendar.",
+        description="Year of the calendar. " + WINDOW_DESCRIPTION,
         json_schema_extra={"example": 2025},
     ),
     lang: str = Depends(validate_locale),
     _pdf_options: PdfOptions = Depends(get_pdf_options),
 ) -> list[CalendarItem]:
+    current_window().check_year(year)
     return _build_calendar_response(lang, year)
 
 @router.get(
@@ -433,9 +432,7 @@ def _add_months(date_: datetime.date, months: int) -> datetime.date:
     return datetime.date(year, month, min(date_.day, calendar.monthrange(year, month)[1]))
 
 
-def _calendar_search_index(lang: str, week_start: datetime.date) -> list[dict[str, Any]]:
-    start = _add_months(week_start, -1)
-    end = _add_months(week_start, 12) + datetime.timedelta(days=6)
+def _calendar_search_index(lang: str, start: datetime.date, end: datetime.date) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     for year in range(start.year, end.year + 1):
         missal = controller.get_calendar(year, lang)
@@ -470,16 +467,23 @@ def v5_search_index(request: Request, lang: str = Depends(validate_locale)) -> R
 @router.get(
     '/{lang}/api/v5/search/calendar-index/{week_start}',
     response_model=list[SearchResult], summary="Weekly calendar search index",
+    description="The anchor must be a Monday. Results are clipped to the supported window. " + WINDOW_DESCRIPTION,
+    responses=DATE_ERRORS,
 )
 def v5_search_calendar_index(
-    week_start: datetime.date,
     request: Request,
+    week_start: datetime.date = Path(..., description="Monday, YYYY-MM-DD. " + WINDOW_DESCRIPTION),
     lang: str = Depends(validate_locale),
 ) -> Response:
+    window = current_window()
+    window.check_year(week_start.year)
     if week_start.weekday() != 0:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="week_start must be a Monday.")
     return _search_cached_response(
-        _calendar_search_index(lang, week_start), request,
+        _calendar_search_index(
+            lang, max(window.first, _add_months(week_start, -1)),
+            min(window.last, _add_months(week_start, 12) + datetime.timedelta(days=6)),
+        ), request,
         "no-cache",
     )
 

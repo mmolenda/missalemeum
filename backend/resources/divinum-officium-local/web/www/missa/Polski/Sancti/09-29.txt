@@ -7,9 +7,6 @@
 [Lectio]
 @Sancti/09-29
 
-[Evangelium]
-@Sancti/09-29
-
 [Offertorium]
 @Sancti/09-29
 

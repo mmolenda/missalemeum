@@ -20,11 +20,62 @@ and presenting the data. The application utilizes data files from
 At the moment the application supports English and Polish vernacular languages. As the data for many other languages
 is available in Divinum Officium, it is relatively easy to support them. Volunteers are welcome to contribute (see below). 
 
-## API specficiation
+## API specification
 
 The Missale Meum API is available free to use. You can access every aspect of the app, such as the calendar, propers, prayers, PDFs and more, programmatically.
 
 For the OpenAPI specification, check out either [Swagger UI](https://www.missalemeum.com/docs) or [ReDoc](https://www.missalemeum.com/redoc).
+
+### Public calendar window
+
+**Breaking change for external v5 clients.** The public API now rejects dates
+outside the archive even if the calendar engine can calculate them. The archive
+starts on **January 1, 2018**, when Missale Meum began. It extends through
+**December 31 of the current UTC year plus three**, inclusive. At 00:00 UTC
+each January 1, one more year becomes available without a restart. The start
+date stays fixed so existing links remain valid.
+
+Use Gregorian civil dates in `YYYY-MM-DD` format with zero-padded months and
+days. The calendar engine and CLI remain unrestricted.
+
+Use `/en/api/v5` or `/pl/api/v5` before each path below. All examples assume
+that the current UTC year is 2026, so the window is 2018-01-01 through 2029-12-31.
+
+| GET path | Result |
+| --- | --- |
+| `/calendar` | 200, current UTC year |
+| `/calendar/2029` | 200, all days of the final supported year |
+| `/proper/2018-01-01` | 200, daily propers |
+| `/proper/2024-02-29?format=pdf&variant=a4` | 200, PDF for leap day |
+| `/proper/sancti:11-11:3:w` or `/proper/rorate` | 200, observance ID or votive slug, independent of the window |
+| `/calendar/range?from=2026-12-31&until=2027-01-01` | 200, both days. The start must precede the end by 1 to 120 days |
+| `/search/calendar-index/2029-12-31` | 200, Monday anchor. The derived search interval is clipped to the window |
+| `/calendar/2030` or `/proper/2017-12-31?format=pdf` | 400, outside the window |
+| `/calendar/range?from=2029-12-31&until=2030-01-01` | 400, the entire range is rejected |
+| `/search/calendar-index/2017-12-25` | 400, Monday outside the window |
+| `/proper/2026-02-29` | 404, nonexistent date |
+| `/calendar/range?from=2026-01-01` | 422, missing required query parameter |
+
+Errors are JSON, including when PDF output was requested via `format=pdf` or
+`Accept: application/pdf`. A valid date outside the window returns **400** with
+the actual bounds in a string field, for example
+
+```json
+{"detail":"Supported calendar dates: 2018-01-01 to 2029-12-31 (inclusive, UTC)."}
+```
+
+Malformed range dates, reversed or oversized ranges and non-Monday search
+anchors also return **400** with a string `detail`. Invalid dates and unknown
+IDs on `/proper` return **404** with a string `detail`. FastAPI parameter validation
+errors such as a non-integer year or invalid search date return **422** with
+`{"detail":[{"loc":[...],"msg":"...","type":"...", ...}]}` (schematic).
+
+Compute the upper bound in UTC before sending requests. Refresh it at New Year
+and avoid retrying rejected dates. To display the text of a known
+observance outside the window, use its ID. This does not reconstruct the day's
+calendar context. The v5 iCalendar feeds and deprecated v3 redirects take a
+rank only and are unchanged. Unsupported calendar dates on the website return **404**
+without redirecting to today.
 
 
 ## Running the application
@@ -49,10 +100,10 @@ pip install -e "./backend[dev]"
 
 | Environment variable | Description |
 |-----------------------|-------------|
-| `MISSAL_NO_CACHE` | When set to `True`, disables in-memory `lru_cache` for `missalemeum.controller.get_calendar` and `missalemeum.controller.get_day`. |
+| `MISSAL_NO_CACHE` | Any nonempty value disables the annual LRU in `api.controller.get_calendar`. Days are looked up directly in their calendar. |
 | `API_URL` | Backend API base URL used by the application. |
 | `NEXT_PUBLIC_API_URL` | Public-facing API URL exposed to the frontend build. |
-| `NEXT_PUBLIC_BUILD_VERSION` | Build or commit identifier embedded in the application (used for version reporting). |
+| `NEXT_PUBLIC_BUILD_VERSION` | Build or commit identifier embedded in the application (used for version reporting and the server fetch cache key). |
 | `PDF_CACHE_DIR` | Filesystem path where rendered PDFs are cached. If unset, PDF caching is disabled. |
 | `PDF_CACHE_SIZE_BYTES` | Maximum total size of the on-disk PDF cache (default: **1 GiB**). Old entries are evicted automatically when the limit is reached. |
 
@@ -101,6 +152,8 @@ Production notes:
 - `docker-compose.prod.yaml` configures Docker log rotation for all services.
 - The backend PDF cache is persisted in a named volume and capped by `PDF_CACHE_SIZE_BYTES`.
 - Production deploys prune unused Docker images older than 7 days to keep `overlay2` from growing without bound across releases.
+
+See [cache policy, crawler controls and rollout checks](docs/performance.md) for operational details.
 
 ## Command line (CLI)
 

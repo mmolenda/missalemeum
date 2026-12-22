@@ -1,3 +1,4 @@
+import { supportedNavigation } from "./components/calendarWindow"
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { resolveAcceptLanguage } from 'resolve-accept-language'
@@ -17,6 +18,13 @@ const toSupportedLocale = (value?: string): 'en' | 'pl' => {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
+  if (!supportedNavigation(pathname, request.nextUrl.searchParams)) {
+    return new NextResponse("Not found", { status: 404, headers: { "Cache-Control": "no-store" } })
+  }
+  const legacy = pathname.match(/^\/(en|pl)\/(\d{4}-\d{2}-\d{2})$/)
+  if (legacy) {
+    return NextResponse.redirect(new URL(`/${legacy[1]}/calendar/${legacy[2]}`, request.url), 301)
+  }
   const cookies = request.cookies
   const storedLocale = cookies.get('mm-last-locale')?.value
   const inAppMode = cookies.get('mm-app-mode')?.value === 'true'
@@ -34,7 +42,7 @@ export function proxy(request: NextRequest) {
 
   if (pathname === '/calendar' || pathname === '/calendar/') {
     const targetLocale = lastLocale ?? fallbackLocale
-    return NextResponse.redirect(new URL(`/${targetLocale}/calendar`, request.url))
+    return NextResponse.redirect(new URL(`/${targetLocale}/calendar${request.nextUrl.search}`, request.url))
   }
 
   const segments = pathname.split('/').filter(Boolean)

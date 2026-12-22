@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  cacheMaxMemorySize: 16 * 1024 * 1024,
   // Comma-separated hostnames for testing the dev server from other devices.
   allowedDevOrigins: process.env.NEXT_DEV_ALLOWED_ORIGINS?.split(",").map((host) => host.trim()).filter(Boolean),
   async rewrites() {

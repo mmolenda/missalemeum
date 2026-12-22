@@ -290,7 +290,7 @@ export default function RootLayout({children}: { children: React.ReactNode}) {
           ariaAcceptLabel={lang === "pl" ? "Akceptuję ciasteczka" : "Accept cookies"}
           buttonText="OK">
           {MSG_COOKIES[lang]}
-          <MUILink component={Link} href={`/${lang}/supplement/privacy-policy`} target="_blank">
+          <MUILink component={Link} prefetch={false} href={`/${lang}/supplement/privacy-policy`} target="_blank">
             {MSG_POLICY_LINK[lang]}
           </MUILink>
         </CookieConsent>

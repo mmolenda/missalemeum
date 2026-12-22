@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "npm run lint && next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "node --test components/*.test.mjs",
+    "test:ssr": "node --test tests/calendar-ssr.mjs"
   },
   "engines": {
     "node": ">=20.9.0"

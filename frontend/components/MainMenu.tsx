@@ -101,6 +101,7 @@ const LeftHandMenu = ({
                 rel: "noopener noreferrer"
               } : {
                 component: Link,
+                prefetch: false,
                 href: route
               })}
               selected={!external && isMenuitemSelected(route)}

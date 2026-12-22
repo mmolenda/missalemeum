@@ -2,7 +2,7 @@
 @Sancti/07-16
 
 [Introitus]
-@Commune/C11
+@Sancti/10-07:Introitus
 
 [Graduale]
 @Commune/C11:Graduale (numquam)

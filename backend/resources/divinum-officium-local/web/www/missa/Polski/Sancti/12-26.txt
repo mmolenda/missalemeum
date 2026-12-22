@@ -22,9 +22,6 @@
 [Tractus]
 @Sancti/12-26
 
-[Evangelium]
-@Sancti/12-26
-
 [Offertorium]
 @Sancti/12-26
 

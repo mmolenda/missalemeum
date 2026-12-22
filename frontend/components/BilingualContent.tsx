@@ -105,6 +105,7 @@ export default function BilingualContent({
   const backButton = (backButtonRef && <IconButton
     aria-label={lang === "pl" ? "Wróć" : "Go back"}
     component={Link}
+    prefetch={false}
     href={backButtonRef}
     sx={{backgroundColor: "background.default", opacity: 0.9}}
   >

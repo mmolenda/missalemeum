@@ -14,7 +14,7 @@
 @Sancti/05-02
 
 [Evangelium]
-@Sancti/05-02
+@Sancti/03-18
 
 [Offertorium]
 @Sancti/05-02

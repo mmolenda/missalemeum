@@ -1,7 +1,11 @@
 """Generate printable PDFs for API responses."""
 from __future__ import annotations
 
+import hashlib
+import json
 from typing import Any
+
+from api.version import __version__
 
 from .calendar import build_calendar_html, is_calendar_payload
 from .common import (
@@ -46,13 +50,12 @@ def generate_pdf(
     custom_label: str | None = None,
 ) -> RenderedContent:
     """Render incoming content into a styled PDF document."""
-    cache_key = f"{request_path}/{index}/{format_hint}/{variant}/{custom_label}"
-    if cache_key in cache:
-        rendered_content: RenderedContent = cache[cache_key]
-        return RenderedContent(
-            filename=rendered_content.filename,
-            pdf_bytes=rendered_content.pdf_bytes,
-        )
+    # The volume survives releases and /calendar changes its content every January.
+    digest = hashlib.sha256(json.dumps(payload, default=str).encode()).hexdigest()
+    cache_key = (__version__, request_path, index, format_hint, variant, custom_label, digest)
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
 
     spec = VARIANT_SPECS.get(variant.lower(), DEFAULT_VARIANT)
     document_lang = lang or DEFAULT_LANGUAGE

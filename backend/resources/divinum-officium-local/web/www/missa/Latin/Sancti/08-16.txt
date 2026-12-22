@@ -14,7 +14,7 @@
 @Sancti/08-16:Graduale
 
 [Evangelium]
-@Sancti/08-16:Evangelium
+@Sancti/09-08:Evangelium
 
 [Offertorium]
 @Sancti/08-16:Offertorium

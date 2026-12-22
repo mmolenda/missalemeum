@@ -14,7 +14,7 @@
 @Sancti/09-15:Graduale
 
 [Evangelium]
-@Tempora/Quad5-5:Evangelium
+@Commune/C10Pasc:Evangelium
 
 [Offertorium]
 @Sancti/07-16

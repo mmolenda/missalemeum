@@ -1,0 +1,2 @@
+[GradualeP]
+@Sancti/10-02:GradualeP:s/^\*(An angel .*)\*$/\1/

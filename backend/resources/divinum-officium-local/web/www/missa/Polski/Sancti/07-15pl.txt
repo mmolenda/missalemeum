@@ -2,4 +2,4 @@
 @Sancti/07-15pl
 
 [Evangelium]
-@Sancti/07-15pl
+@Commune/C1v:Evangelium:s/owoc wasz trwał»/owoc wasz trwał; aby Ojciec dał wam, o cokolwiek prosić Go będziecie w imię moje»/

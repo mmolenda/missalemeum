@@ -9,10 +9,7 @@ http://:8000 {
 		level INFO
 	}
 
-	# Redirect legacy /<lang>/<YYYY-MM-DD> to /<lang>/calendar/<YYYY-MM-DD>
-	@legacyCalendar path_regexp legacyCalendar ^/(?P<lang>[a-z]{2})/(?P<date>\d{4}-\d{2}-\d{2})$
-	redir @legacyCalendar /{http.regexp.legacyCalendar.lang}/calendar/{http.regexp.legacyCalendar.date} 301
-
+	# Next proxy validates legacy date URLs before redirecting them.
 	handle /pl/api/* {
 		reverse_proxy backend:8080
 	}

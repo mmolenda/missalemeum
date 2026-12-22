@@ -14,9 +14,6 @@
 [Graduale]
 @Tempora/Pent02-0r:Graduale
 
-[Evangelium]
-@Tempora/Pent02-0r:Evangelium
-
 [Offertorium]
 @Tempora/Pent02-0r:Offertorium
 

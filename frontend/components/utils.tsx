@@ -21,7 +21,7 @@ export const buildApiUrl = (locale: string, endpoint: string, id?: string) => {
     : `/${locale}/api/v5/${cleanEndpoint}`;
 
   if (id) {
-    url += `/${id}`;
+    url += `/${encodeURIComponent(id).replaceAll("%3A", ":")}`;
   }
 
   return url;
@@ -33,11 +33,12 @@ export async function callApi(locale: string, endpoint: string, id?: string) {
 
   const init: RequestInit = {
     mode: "cors",
-    cache: isServer ? "force-cache" : "no-store",
+    ...(isServer ? {next: {revalidate: 86400}} : {cache: "no-store"}),
   };
 
   if (isServer) {
     const headers: Record<string, string> = {};
+    // The release-specific User-Agent is part of the Next Data Cache key.
     const buildVersion = process.env.NEXT_PUBLIC_BUILD_VERSION ?? "dev";
     headers["User-Agent"] = `MissaleMeumUI/${buildVersion}`;
     init.headers = headers;

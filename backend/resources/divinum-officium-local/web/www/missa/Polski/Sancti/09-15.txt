@@ -4,9 +4,6 @@
 [Oratio]
 @Sancti/09-15
 
-[Evangelium]
-@Commune/C10Pasc
-
 [Offertorium]
 @Sancti/09-15
 

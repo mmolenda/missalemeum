@@ -53,6 +53,13 @@ def test_parse_proper_ref_outside_sections():
     assert '*Apoc 5:12; 1:6*' in proper_latin.get_section(INTROIT).body[0]
 
 
+@pytest.mark.parametrize("proper_id", [SANCTI_07_15PL, SANCTI_07_18])
+def test_polish_gospel_includes_end_of_john_15_16(proper_id):
+    proper, _ = ProperParser(proper_id, LANGUAGE_POLSKI).parse()
+    gospel = proper.get_section(EVANGELIUM).serialize()['body']
+    assert 'aby Ojciec dał wam, o cokolwiek prosić Go będziecie w imię moje' in gospel
+
+
 def test_invalid_proper_id():
     with pytest.raises(InvalidInput):
         ProperParser('bla', language).parse()
@@ -185,7 +192,7 @@ def test_correct_preface_calculated_by_proper_id(proper_id, preface_name, prefac
 
 
 @pytest.mark.parametrize("proper_id,preface_body_fragment_v,preface_body_fragment_lat", [
-    (SANCTI_05_31, 'obchodząc święto Najświętszej', 'Et te in festivitate beátæ'),  # BVM the Queen
+    (SANCTI_05_31, 'obchodząc święto Najświętszej', 'Et te in Festivitate beátæ'),  # BVM the Queen
     (SANCTI_08_15, 'obchodząc Wniebowzięcie Najświętszej', 'Et te in Assumptióne beátæ'),
     (SANCTI_12_08, 'obchodząc Niepokalane Poczęcie Najświętszej', 'Et te in Conceptióne immaculáta beátæ'),
     (COMMUNE_C_10A, 'wysławiali czcząc Najświętszą Maryję', 'Et te in veneratione beátæ'),  # rorate
@@ -197,6 +204,19 @@ def test_preface_modifications(proper_id, preface_body_fragment_v, preface_body_
     proper_vernacular, proper_latin = ProperParser(proper_id, language).parse()
     assert preface_body_fragment_v in proper_vernacular.get_section(PREFATIO).serialize()['body']
     assert preface_body_fragment_lat in proper_latin.get_section(PREFATIO).serialize()['body']
+
+
+@pytest.mark.parametrize("proper_id,feast_name", [
+    (SANCTI_03_25, 'Annunciation'),
+    (SANCTI_05_31, 'Feast'),
+    (SANCTI_08_15, 'Assumption'),
+    (SANCTI_09_12, 'Feast'),
+    (SANCTI_10_07, 'Feast'),
+    (SANCTI_10_11, 'Feast'),
+])
+def test_english_marian_preface(proper_id, feast_name):
+    proper, _ = ProperParser(proper_id, LANGUAGE_ENGLISH).parse()
+    assert f'in the {feast_name} of the Blessed Mary' in proper.get_section(PREFATIO).serialize()['body']
 
 
 @pytest.mark.parametrize("date_,title_part,sections_present,sections_absent", [

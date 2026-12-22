@@ -213,3 +213,27 @@ def test_inject_custom_label_inserts_label_first():
 
     assert updated[0].meta_tags[0] == "Custom Label"
     assert list(updated[0].meta_tags)[1:] == list(contents[0].meta_tags)
+
+
+def test_persistent_cache_tracks_payload_and_release(tmp_path, monkeypatch):
+    from diskcache import Cache
+
+    calls = []
+
+    def render(html):
+        calls.append(html)
+        return b"%PDF"
+
+    monkeypatch.setattr(generator, "_render_base_pdf", render)
+    with Cache(str(tmp_path)) as cache:
+        monkeypatch.setattr(generator, "cache", cache)
+        payload = _build_payload()
+        options = dict(payload=payload, variant="a4", format_hint="pdf", request_path="/tests")
+        generate_pdf(**options)
+        generate_pdf(**options)
+        assert len(calls) == 1
+        payload[0]["info"]["title"] = "New edition"
+        assert generate_pdf(**options).filename == "new-edition.pdf"
+        monkeypatch.setattr(generator, "__version__", "next-release")
+        generate_pdf(**options)
+        assert len(calls) == 3

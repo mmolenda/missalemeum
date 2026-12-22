@@ -1,3 +1,20 @@
-# https://www.robotstxt.org/robotstxt.html
+# Keep search and user-initiated discovery on canonical HTML pages.
 User-agent: *
-Disallow:
+Disallow: /en/api/
+Disallow: /pl/api/
+Disallow: /en/widgets/
+Disallow: /pl/widgets/
+Disallow: /openapi.json
+Disallow: /*?fromDate=
+Disallow: /*&fromDate=
+Disallow: /*?ref=
+Disallow: /*&ref=
+
+# Bulk SEO crawls and training crawls.
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: MJ12bot
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+Disallow: /
