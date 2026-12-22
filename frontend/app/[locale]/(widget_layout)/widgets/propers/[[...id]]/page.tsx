@@ -6,7 +6,7 @@ import {callApi, generateLocalisedMetadata} from "@/components/utils";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id?: string[] }> }){
   const { locale } = await params
-  return generateLocalisedMetadata(locale);
+  return generateLocalisedMetadata(locale, {noIndex: true});
 }
 
 export default async function Page({params}: { params: Promise<{locale: string, id?: string[]}> }) {
