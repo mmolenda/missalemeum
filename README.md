@@ -153,6 +153,8 @@ Production notes:
 - The backend PDF cache is persisted in a named volume and capped by `PDF_CACHE_SIZE_BYTES`.
 - Production deploys prune unused Docker images older than 7 days to keep `overlay2` from growing without bound across releases.
 
+See [cache policy, crawler controls and rollout checks](docs/performance.md) for operational details.
+
 ## Command line (CLI)
 
 Calculate the calendar
